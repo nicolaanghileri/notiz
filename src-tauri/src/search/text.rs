@@ -259,13 +259,11 @@ pub fn query_terms(query: &str) -> Vec<Term> {
 /// Text für das Embedding der Anfrage: nur die Inhaltswörter, in Originalschreibweise.
 /// Sonst ähneln Fragen („wann war das …?“) Notizen, die selbst Fragen sind.
 pub fn semantic_query(query: &str) -> String {
+    let units: Vec<u16> = query.encode_utf16().collect();
     let content: Vec<String> = tokens(query)
         .into_iter()
         .filter(|token| !STOPWORDS.contains(&token.folded.as_str()))
-        .map(|token| {
-            let units: Vec<u16> = query.encode_utf16().collect();
-            String::from_utf16_lossy(&units[token.start..token.end])
-        })
+        .map(|token| String::from_utf16_lossy(&units[token.start..token.end]))
         .collect();
     if content.is_empty() {
         query.trim().to_string()

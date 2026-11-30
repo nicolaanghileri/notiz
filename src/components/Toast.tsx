@@ -94,5 +94,5 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 /** Fehlertext aus einem Tauri-Command (String) oder Error */
-export const errorText = (error: unknown) =>
-  typeof error === "string" ? error : error instanceof Error ? error.message : "Unbekannter Fehler";
+/** Fehler → Meldungstext (eine Implementierung, siehe lib/ai.ts) */
+export { errorMessage as errorText } from "../lib/ai";

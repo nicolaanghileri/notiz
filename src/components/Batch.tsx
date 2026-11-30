@@ -118,8 +118,10 @@ export function SummarizeDialog({
     onClose();
   }, [onClose]);
 
+  const creating = useRef(false);
   const accept = useCallback(async () => {
-    if (state.status !== "done") return;
+    if (state.status !== "done" || creating.current) return;
+    creating.current = true;
     try {
       const note = await api.noteCreate(state.result, "app");
       onCreated(note);
@@ -129,6 +131,8 @@ export function SummarizeDialog({
       });
     } catch (error) {
       toast.show({ message: errorText(error), tone: "error" });
+    } finally {
+      creating.current = false;
     }
   }, [state, onCreated, toast]);
 
@@ -189,6 +193,10 @@ export function TransformDialog({
 }) {
   const toast = useToast();
   const [items, setItems] = useState<Item[]>(() => notes.map((note) => ({ note, state: null, decision: "open" })));
+  /** Aktueller Stand für Code nach einem await (die nächste Notiz streamt währenddessen weiter) */
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const accepting = useRef(false);
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<PreviewMode>("changes");
   const requests = useRef(new Map<string, AiRequest<void>>());
@@ -257,6 +265,8 @@ export function TransformDialog({
   };
 
   const acceptItems = async (targets: Item[]) => {
+    if (accepting.current) return;
+    accepting.current = true;
     const results = await Promise.allSettled(
       targets.map(async (item) => {
         await api.noteUpdate(item.note.id, item.state!.result);
@@ -268,8 +278,10 @@ export function TransformDialog({
     if (failed.length) toast.show({ message: errorText((failed[0] as PromiseRejectedResult).reason), tone: "error" });
     onChanged();
     const ok = new Set(results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])));
-    const list = items.map((item) => (ok.has(item.note.id) ? { ...item, decision: "accepted" as const } : item));
+    const list = itemsRef.current.map((item) => (ok.has(item.note.id) ? { ...item, decision: "accepted" as const } : item));
+    itemsRef.current = list;
     setItems(list);
+    accepting.current = false;
     advance(list);
   };
 

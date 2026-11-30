@@ -1,9 +1,6 @@
 //! Typen aus CONTRACT.md. Gegenstück: src/lib/types.ts.
 //! Nicht eigenmächtig ändern, siehe AGENTS.md.
 
-// Phase 0: Felder und Events werden erst von Agent A benutzt. Danach entfernen.
-#![allow(dead_code)]
-
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,6 +107,8 @@ pub struct Settings {
     /// z. B. "Alt+Space" / "Ctrl+Shift+Space"
     pub capture_shortcut: String,
     pub has_api_key: bool,
+    /// Beim Anmelden am System starten (Standard: an)
+    pub launch_at_login: bool,
 }
 
 /// Parameter von `settings_set` (`Partial<Settings>` ohne `hasApiKey`)
@@ -118,6 +117,7 @@ pub struct Settings {
 pub struct SettingsPatch {
     pub theme: Option<Theme>,
     pub capture_shortcut: Option<String>,
+    pub launch_at_login: Option<bool>,
 }
 
 // Events (Backend → Frontend)
@@ -228,5 +228,7 @@ mod tests {
         let patch: SettingsPatch = from_value(json!({ "theme": "dark" })).unwrap();
         assert_eq!(patch.theme, Some(Theme::Dark));
         assert_eq!(patch.capture_shortcut, None);
+        let patch: SettingsPatch = from_value(json!({ "launchAtLogin": false })).unwrap();
+        assert_eq!(patch.launch_at_login, Some(false));
     }
 }

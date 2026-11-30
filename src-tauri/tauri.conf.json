@@ -16,12 +16,17 @@
         "width": 1280,
         "height": 800,
         "minWidth": 800,
-        "minHeight": 560
+        "minHeight": 560,
+        "label": "main",
+        "visible": false,
+        "titleBarStyle": "Transparent",
+        "backgroundColor": "#F7F6F3"
       }
     ],
     "security": {
       "csp": null
-    }
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,

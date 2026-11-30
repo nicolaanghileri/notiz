@@ -36,6 +36,8 @@ export interface Settings {
   /** z. B. "Alt+Space" / "Ctrl+Shift+Space" */
   captureShortcut: string;
   hasApiKey: boolean;
+  /** Beim Anmelden am System starten (Standard: true) */
+  launchAtLogin: boolean;
 }
 
 /** Rückgabe von `notes_counts` */

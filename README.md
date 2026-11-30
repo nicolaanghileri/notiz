@@ -119,10 +119,7 @@ cd src-tauri && cargo test
 |---|---|
 | `src/` | Frontend (React) |
 | `src-tauri/src/` | Backend (Rust): Datenbank, Suche, KI, Quick Capture |
-| `CONTRACT.md` | Schnittstelle Backend ↔ Frontend |
-| `docs/BRIEF.md` | Komplette Produktbeschreibung |
 | `docs/design/` | Design-Referenz |
-| `AGENTS.md`, `prompts/`, `OPEN_QUESTIONS.md` | Arbeitsweise mit Coding-Agents |
 
 ### Neue Version veröffentlichen
 

@@ -46,3 +46,10 @@ src-tauri/gen/schemas/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# KI-Arbeitsdateien (nur lokal)
+AGENTS.md
+CONTRACT.md
+OPEN_QUESTIONS.md
+prompts/
+docs/BRIEF.md

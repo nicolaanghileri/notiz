@@ -206,14 +206,30 @@ pub fn settings_get(db: State<Db>, secrets: State<Secrets>) -> CommandResult<Set
 
 #[tauri::command(async)]
 pub fn settings_set(app: AppHandle, db: State<Db>, partial: SettingsPatch) -> CommandResult<()> {
-    // Erst registrieren: ist das Kürzel belegt, bleibt alles beim Alten.
+    // Jede Änderung erst anwenden, dann sofort speichern: Scheitert eine spätere,
+    // passen Systemzustand (Shortcut, Autostart) und Datenbank trotzdem zusammen.
+    // Ist das Kürzel belegt, bleibt der alte Shortcut aktiv und gespeichert.
     if let Some(shortcut) = &partial.capture_shortcut {
         crate::capture::set_shortcut(&app, shortcut)?;
+        let applied = SettingsPatch {
+            capture_shortcut: Some(shortcut.clone()),
+            ..Default::default()
+        };
+        settings::set(&db.lock(), &applied)?;
     }
     if let Some(enabled) = partial.launch_at_login {
         crate::autostart::apply(&app, enabled)?;
+        let applied = SettingsPatch {
+            launch_at_login: Some(enabled),
+            ..Default::default()
+        };
+        settings::set(&db.lock(), &applied)?;
     }
-    settings::set(&db.lock(), &partial)
+    let rest = SettingsPatch {
+        theme: partial.theme,
+        ..Default::default()
+    };
+    settings::set(&db.lock(), &rest)
 }
 
 #[tauri::command(async)]

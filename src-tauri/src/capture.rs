@@ -13,9 +13,10 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutEvent, S
 
 pub const MAIN: &str = "main";
 pub const CAPTURE: &str = "capture";
-/// Fenstergrösse inkl. transparentem Rand für den Schatten der Karte.
-/// Das Frontend darf sie anpassen (`core:window:allow-set-size`).
-const CAPTURE_SIZE: (f64, f64) = (760.0, 300.0);
+/// Fenstergrösse inkl. transparentem Rand für den Schatten der Karte
+/// (Karte ca. 680 breit wie Screen 5, links/rechts je 36 Rand).
+/// Das Frontend passt die Höhe an den Inhalt an (`core:window:allow-set-size`).
+const CAPTURE_SIZE: (f64, f64) = (750.0, 240.0);
 /// Abstand vom oberen Bildschirmrand, Anteil der Höhe
 const CAPTURE_TOP: f64 = 0.18;
 

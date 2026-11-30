@@ -214,12 +214,14 @@ export function Editor({ noteId, backLabel, onBack, onCreated, onChanged, onOpen
   const moveToTrash = useCallback(async () => {
     setMoreOpen(false);
     const current = saver.current!;
-    if (!current.id) {
+    // Erst speichern: sonst legt das Verlassen des Editors eine neue Notiz
+    // mit dem noch ausstehenden Text an, statt sie zu löschen.
+    await current.flush();
+    const id = current.id;
+    if (!id) {
       onBack();
       return;
     }
-    await current.flush();
-    const id = current.id;
     try {
       await api.noteDelete(id);
       onChanged();

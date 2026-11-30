@@ -14,6 +14,7 @@ pub const DEFAULT_SHORTCUT: &str = if cfg!(target_os = "macos") {
 
 const THEME: &str = "theme";
 const CAPTURE_SHORTCUT: &str = "captureShortcut";
+const LAUNCH_AT_LOGIN: &str = "launchAtLogin";
 
 fn read(conn: &Connection, key: &str) -> Result<Option<String>, String> {
     conn.query_row("SELECT value FROM settings WHERE key = ?1", [key], |row| {
@@ -43,11 +44,17 @@ pub fn capture_shortcut(conn: &Connection) -> Result<String, String> {
     Ok(read(conn, CAPTURE_SHORTCUT)?.unwrap_or_else(|| DEFAULT_SHORTCUT.to_string()))
 }
 
+/// Standard: an, damit Quick Capture nach dem Neustart sofort bereit ist.
+pub fn launch_at_login(conn: &Connection) -> Result<bool, String> {
+    Ok(read(conn, LAUNCH_AT_LOGIN)?.is_none_or(|value| value != "false"))
+}
+
 pub fn get(conn: &Connection, has_api_key: bool) -> Result<Settings, String> {
     Ok(Settings {
         theme: theme(conn)?,
         capture_shortcut: capture_shortcut(conn)?,
         has_api_key,
+        launch_at_login: launch_at_login(conn)?,
     })
 }
 
@@ -59,6 +66,9 @@ pub fn set(conn: &Connection, patch: &SettingsPatch) -> Result<(), String> {
     }
     if let Some(shortcut) = &patch.capture_shortcut {
         write(conn, CAPTURE_SHORTCUT, shortcut)?;
+    }
+    if let Some(enabled) = patch.launch_at_login {
+        write(conn, LAUNCH_AT_LOGIN, if enabled { "true" } else { "false" })?;
     }
     Ok(())
 }
@@ -75,20 +85,22 @@ mod tests {
         let settings = get(&conn, false).unwrap();
         assert_eq!(settings.theme, Theme::System);
         assert_eq!(settings.capture_shortcut, DEFAULT_SHORTCUT);
+        assert!(settings.launch_at_login);
 
         set(
             &conn,
             &SettingsPatch {
                 theme: Some(Theme::Dark),
-                capture_shortcut: None,
+                launch_at_login: Some(false),
+                ..Default::default()
             },
         )
         .unwrap();
         set(
             &conn,
             &SettingsPatch {
-                theme: None,
                 capture_shortcut: Some("Ctrl+Alt+N".into()),
+                ..Default::default()
             },
         )
         .unwrap();
@@ -96,6 +108,7 @@ mod tests {
         assert_eq!(settings.theme, Theme::Dark);
         assert_eq!(settings.capture_shortcut, "Ctrl+Alt+N");
         assert!(settings.has_api_key);
+        assert!(!settings.launch_at_login);
         let raw: String = conn
             .query_row("SELECT value FROM settings WHERE key = 'theme'", [], |r| {
                 r.get(0)

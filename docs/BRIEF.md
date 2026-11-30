@@ -251,7 +251,7 @@ Titel und Vorschau werden aus `text` abgeleitet, nicht gespeichert.
 
 **Plattform:** Desktop für macOS + Windows mit globalem Shortcut und Hintergrund-Prozess. Ein reiner Browser-Build reicht deshalb nicht. Vorschlag: Tauri oder Electron mit React + TypeScript. Andere Wahl ist okay, wenn das gleiche Ergebnis rauskommt.
 
-**Einstellungen (einfacher Dialog):** API-Key, Quick-Capture-Shortcut, Hell/Dunkel/System.
+**Einstellungen (einfacher Dialog):** API-Key, Quick-Capture-Shortcut, Hell/Dunkel/System, beim Anmelden starten (Standard an).
 
 ---
 
@@ -359,7 +359,7 @@ ai_summarize_notes(requestId: string, ids: string[]): void
 ai_cancel(requestId: string): void                 // danach kein Event mehr
 
 settings_get(): { theme: 'light'|'dark'|'system'; captureShortcut: string;
-                  hasApiKey: boolean }
+                  hasApiKey: boolean; launchAtLogin: boolean }
 settings_set(partial: Partial<Settings>): void     // ohne hasApiKey
 api_key_set(key: string): void
 ```

@@ -167,6 +167,18 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               </div>
             </Section>
 
+            <Section title="Beim Anmelden starten" hint="Dann ist Quick Capture nach jedem Neustart sofort bereit. notiz. startet im Hintergrund, ohne Fenster.">
+              <label className="flex items-center gap-[0.7rem] text-label">
+                <input
+                  type="checkbox"
+                  checked={settings.launchAtLogin}
+                  onChange={(e) => void patch({ launchAtLogin: e.target.checked })}
+                  className="size-[1.1rem] accent-[var(--c-accent)]"
+                />
+                notiz. beim Anmelden starten
+              </label>
+            </Section>
+
             <Section
               title="Claude API-Key"
               hint="Wird im Schlüsselbund des Systems gespeichert. Notiztext geht nur an Claude, wenn du einen KI-Befehl ausführst oder in der Suche eine Frage stellst."

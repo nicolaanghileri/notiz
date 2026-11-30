@@ -210,6 +210,9 @@ pub fn settings_set(app: AppHandle, db: State<Db>, partial: SettingsPatch) -> Co
     if let Some(shortcut) = &partial.capture_shortcut {
         crate::capture::set_shortcut(&app, shortcut)?;
     }
+    if let Some(enabled) = partial.launch_at_login {
+        crate::autostart::apply(&app, enabled)?;
+    }
     settings::set(&db.lock(), &partial)
 }
 

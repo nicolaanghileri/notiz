@@ -255,6 +255,7 @@ export function createMockApi(): NotizApi {
     theme: "system",
     captureShortcut: "Alt+Space",
     hasApiKey: true,
+    launchAtLogin: true,
   };
   const handlers = new Map<keyof EventMap, Set<Handler>>();
   /** Laufende KI-Anfragen. Fehlt die ID, wurde abgebrochen. */

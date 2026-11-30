@@ -1,5 +1,6 @@
 mod ai;
 mod ai_runner;
+mod autostart;
 mod capture;
 mod commands;
 mod db;
@@ -24,6 +25,7 @@ pub fn run() {
                 .with_handler(capture::on_shortcut)
                 .build(),
         )
+        .plugin(autostart::plugin())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             app.manage(db::Db::open(&data_dir.join("notiz.db"))?);
@@ -36,6 +38,14 @@ pub fn run() {
             let shortcut = settings::capture_shortcut(&app.state::<db::Db>().lock())?;
             if let Err(error) = capture::set_shortcut(app.handle(), &shortcut) {
                 log::warn!("{error}");
+            }
+            let launch_at_login = settings::launch_at_login(&app.state::<db::Db>().lock())?;
+            if let Err(error) = autostart::apply(app.handle(), launch_at_login) {
+                log::warn!("{error}");
+            }
+            // Startet unsichtbar (tauri.conf.json), beim Anmelden bleibt es zu.
+            if !autostart::launched_at_login() {
+                capture::show_main(app.handle());
             }
             capture::keep_running_on_close(app.handle());
             capture::create_tray(app.handle())?;

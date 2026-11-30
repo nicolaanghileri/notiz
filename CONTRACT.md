@@ -37,6 +37,7 @@ interface Settings {
   theme: 'light' | 'dark' | 'system';
   captureShortcut: string;           // z. B. "Alt+Space" / "Ctrl+Shift+Space"
   hasApiKey: boolean;
+  launchAtLogin: boolean;            // beim Anmelden starten, Standard true
 }
 ```
 

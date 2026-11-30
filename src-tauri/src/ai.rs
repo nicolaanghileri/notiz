@@ -16,7 +16,7 @@ const API_VERSION: &str = "2026-10-21";
 /// Schnell und günstig: Korrigieren, Verbessern, Zusammenfassen, eigene Anweisung.
 pub const MODEL_FAST: &str = "claude-haiku-5-5";
 /// Stärker: Kurzantwort der Suche, Zusammenfassen mehrerer Notizen.
-pub const MODEL_STRONG: &str = "claude-opus-5-5";
+pub const MODEL_STRONG: &str = "claude-sonnet-5-5";
 /// Lehnt das Modell aus Sicherheitsgründen ab, springt serverseitig ein anderes ein.
 const FALLBACK_BETA: &str = "server-side-fallback-2026-07-01";
 const MAX_TOKENS: u32 = 64_000;

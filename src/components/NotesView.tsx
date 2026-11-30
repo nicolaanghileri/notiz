@@ -7,7 +7,7 @@ import { SelectionBar, SummarizeDialog, TransformDialog } from "./Batch";
 import type { Filter, Note } from "../lib/types";
 import { NewNoteCard, NoteCard, NoteRow, type CardHandlers } from "./NoteCard";
 import { FILTER_LABELS } from "./Sidebar";
-import { Segmented } from "./ui";
+import { cx, Segmented } from "./ui";
 
 export type Layout = "cards" | "list";
 const LAYOUT_KEY = "notiz.layout";
@@ -118,7 +118,9 @@ export function NotesView({
     localStorage.setItem(LAYOUT_KEY, value);
   };
 
-  const showNewCard = (filter === "all" || filter === "today" || filter === "last7") && !selecting;
+  // Bei aktiver Auswahl bleibt der Platz der Neu-Karte frei (wie Screen 6), damit
+  // die anderen Karten beim ⌘-Klick nicht unter dem Mauszeiger verrutschen.
+  const showNewCard = filter === "all" || filter === "today" || filter === "last7";
   const groups = useMemo(() => {
     if (!notes) return [];
     if (layout === "list") return groupByDay(notes);
@@ -229,7 +231,7 @@ export function NotesView({
             {layout === "cards" ? (
               <div className="grid grid-cols-1 gap-[1.25rem] @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-3 @min-[76rem]:grid-cols-4">
                 {showNewCard && index === 0 && (
-                  <div data-new-card className="grid">
+                  <div data-new-card className={cx("grid", selecting && "invisible")} aria-hidden={selecting || undefined}>
                     <NewNoteCard onClick={onNew} />
                   </div>
                 )}

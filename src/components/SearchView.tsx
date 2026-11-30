@@ -158,6 +158,12 @@ export function SearchView({
     }
     setLoading(true);
     let gotResult = false;
+    /**
+     * Fehler vor dem Suchergebnis: entweder ist die Suche selbst gescheitert
+     * oder die Kurzantwort (z. B. kein API-Key) war schneller als die Antwort
+     * von `search`. Erst `started` zeigt, welcher Fall es ist.
+     */
+    let earlyError: string | null = null;
     const update = (patch: Partial<Answer>) => {
       if (gen === generation.current) setAnswer((current) => ({ status: "loading", text: "", ...current, ...patch }));
     };
@@ -167,19 +173,21 @@ export function SearchView({
       error: (message) => {
         if (gen !== generation.current) return;
         if (gotResult) update({ status: "error", error: message });
-        else {
-          setError(message);
-          setLoading(false);
-        }
+        else earlyError = message;
       },
     });
     request.current = req;
     void req.started.then((res) => {
-      if (gen !== generation.current || !res) return;
+      if (gen !== generation.current) return;
+      setLoading(false);
+      if (!res) {
+        setError(earlyError ?? "Suche fehlgeschlagen");
+        return;
+      }
       gotResult = true;
       setResult(res);
-      setLoading(false);
       if (res.answerRequestId === null) req.forget();
+      else if (earlyError !== null) update({ status: "error", error: earlyError });
       else setAnswer((current) => current ?? { status: "loading", text: "" });
     }, (e) => setError(errorText(e)));
   }, []);

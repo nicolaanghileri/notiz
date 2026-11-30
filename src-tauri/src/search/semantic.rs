@@ -36,6 +36,13 @@ const ABBREVIATIONS: &[&str] = &[
 /// Sätze bzw. Zeilen einer Notiz. Nur Teile mit Buchstaben oder Ziffern.
 pub fn sentences(text: &str) -> Vec<Chunk> {
     let chars: Vec<char> = text.chars().collect();
+    // UTF-16-Position vor jedem Zeichen (plus Ende), einmal berechnet
+    let offsets: Vec<usize> = std::iter::once(0)
+        .chain(chars.iter().scan(0, |pos, c| {
+            *pos += c.len_utf16();
+            Some(*pos)
+        }))
+        .collect();
     let mut chunks = Vec::new();
     let mut start = 0; // Index in `chars`
     let mut push = |from: usize, to: usize| {
@@ -48,10 +55,9 @@ pub fn sentences(text: &str) -> Vec<Chunk> {
         if !part.iter().any(|c| c.is_alphanumeric()) {
             return;
         }
-        let offset = |index: usize| chars[..index].iter().map(|c| c.len_utf16()).sum::<usize>();
         chunks.push(Chunk {
-            start: offset(from + first),
-            end: offset(from + last + 1),
+            start: offsets[from + first],
+            end: offsets[from + last + 1],
             text: part.iter().collect(),
         });
     };

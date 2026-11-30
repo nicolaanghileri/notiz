@@ -17,7 +17,10 @@
         "height": 800,
         "minWidth": 800,
         "minHeight": 560,
-        "label": "main"
+        "label": "main",
+        "visible": false,
+        "titleBarStyle": "Transparent",
+        "backgroundColor": "#F7F6F3"
       }
     ],
     "security": {

@@ -59,12 +59,14 @@ pub fn set_shortcut<R: Runtime>(app: &AppHandle<R>, text: &str) -> Result<(), St
     {
         log::warn!("Alter Shortcut nicht freigegeben: {error}");
     }
+    log::info!("Quick-Capture-Shortcut aktiv: {text}");
     Ok(())
 }
 
 /// Handler für das Shortcut-Plugin.
 pub fn on_shortcut<R: Runtime>(app: &AppHandle<R>, _shortcut: &Shortcut, event: ShortcutEvent) {
     if event.state == ShortcutState::Pressed {
+        log::info!("Quick-Capture-Shortcut gedrückt");
         toggle_capture(app);
     }
 }

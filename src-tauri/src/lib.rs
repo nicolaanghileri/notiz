@@ -26,6 +26,12 @@ pub fn run() {
                 .build(),
         )
         .plugin(autostart::plugin())
+        // Logs: Terminal und Log-Datei (macOS: ~/Library/Logs/app.notiz.desktop/)
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .build(),
+        )
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             app.manage(db::Db::open(&data_dir.join("notiz.db"))?);

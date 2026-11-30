@@ -8,11 +8,11 @@
  * Werte, die dort fehlen, sind mit „abgeleitet“ markiert.
  *
  * --ui-scale skaliert Schrift und Abstände gemeinsam (alles in rem).
- * 1 = Werte aus Abschnitt 10. Die Screenshots sind 1440×900 @2x, dort
- * entspräche das etwa 0.75 (siehe OPEN_QUESTIONS.md).
+ * 1 = Werte aus Abschnitt 10 wörtlich. 0.75 = Proportionen der Screenshots
+ * (1440×900 @2x), so entschieden (siehe OPEN_QUESTIONS.md).
  */
 :root {
-  --ui-scale: 1;
+  --ui-scale: 0.75;
 
   --c-window: #f7f6f3;
   --c-panel: #ffffff;
